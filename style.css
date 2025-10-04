@@ -1,0 +1,55 @@
+body {
+    font-family: Arial, sans-serif;
+    background-color: #f5f5f5;
+}
+
+.container {
+    max-width: 500px;
+    margin: 50px auto;
+    background: white;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 0 10px rgba(0,0,0,0.1);
+}
+
+h1 {
+    text-align: center;
+}
+
+.form {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+.form input {
+    flex: 1;
+    padding: 8px;
+    font-size: 16px;
+}
+
+#btn {
+    padding: 8px 12px;
+}
+
+#search {
+    width: 100%;
+    padding: 8px;
+    margin-bottom: 15px;
+}
+
+#contactlist li {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px;
+    border-bottom: 1px solid #ddd;
+}
+
+#contactlist li span {
+    flex: 1;
+}
+
+button.edit, button.delete {
+    margin-left: 5px;
+    padding: 4px 8px;
+}
