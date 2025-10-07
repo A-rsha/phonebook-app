@@ -1,6 +1,6 @@
-const apiUrl = 'http://localhost:3000/contacts';
-let contacts = [];
-let editingId = null;
+const apiUrl = "https://jsonplaceholder.typicode.com/users";
+let contacts = [];  // we store fetched contacts
+let editingId = null;  // for simulation only
 
 const nameInput = document.getElementById("name");
 const phoneInput = document.getElementById("phone");
@@ -9,158 +9,140 @@ const searchInput = document.getElementById("search");
 const contactList = document.getElementById("contactlist");
 const messageEl = document.getElementById("message");
 
-function showMessage(msg) {
-    messageEl.textContent = msg;
-    setTimeout(() => messageEl.textContent = '', 2000);
+function showMessage(msg, color = "green") {
+  messageEl.textContent = msg;
+  messageEl.style.color = color;
+  setTimeout(() => {
+    messageEl.textContent = "";
+  }, 2000);
 }
 
 function validateContact(name, phone) {
-    if (!name.trim()) return 'Name cannot be empty';
-    const digits = phone.replace(/\D/g, '');
-    if (digits.length < 6) return 'Phone number too short';
-    return null;
-}
-
-function escapeHtml(str = '') {
-    return str.replace(/[&<>"']/g, s => ({
-        '&': '&amp;',
-        '<': '&lt;',
-        '>': '&gt;',
-        '"': '&quot;',
-        "'": '&#039;'
-    })[s]);
+  if (!name.trim()) return "Name cannot be empty";
+  if (phone.trim().length < 5) return "Phone number too short";
+  return null;
 }
 
 function renderContacts(list = contacts) {
-    contactList.innerHTML = '';
-    if (!list.length) {
-        contactList.innerHTML = '<li>No contacts found</li>';
-        return;
-    }
-    list.forEach(c => {
-        const li = document.createElement('li');
-        li.dataset.id = c.id;   
-        li.innerHTML = `
-            <span>${escapeHtml(c.name)} — ${escapeHtml(c.phone)}</span>
-            <button class="edit">Edit</button>
-            <button class="delete">Delete</button>
-        `;
-        contactList.appendChild(li);
-    });
+  contactList.innerHTML = "";
+  if (!list.length) {
+    contactList.innerHTML = "<li>No contacts found</li>";
+    return;
+  }
+  list.forEach(c => {
+    const li = document.createElement("li");
+    li.dataset.id = c.id;  // use id from API
+    li.innerHTML = `
+      <span>${c.name} — ${c.phone || c.username}</span>
+      <div>
+        <button class="edit">Edit</button>
+        <button class="delete">Delete</button>
+      </div>
+    `;
+    contactList.appendChild(li);
+  });
 }
 
 async function loadContacts() {
-    try {
-        const res = await fetch(apiUrl);
-        if (!res.ok) throw new Error('Network error');
-        contacts = await res.json();
-        renderContacts();
-    } catch (err) {
-        console.error(err);
-        showMessage('Failed to load contacts');
+  try {
+    const res = await fetch(apiUrl);
+    if (!res.ok) throw new Error("Network error");
+    const data = await res.json();
+    // JSONPlaceholder returns users with fields like name, phone
+    contacts = data;
+    renderContacts();
+  } catch (err) {
+    showMessage("Failed to load contacts", "red");
+    console.error(err);
+  }
+}
+
+// Because API is read-only, add/edit/delete are local-only simulation
+
+function addContactLocal() {
+  const name = nameInput.value.trim();
+  const phone = phoneInput.value.trim();
+  const err = validateContact(name, phone);
+  if (err) {
+    showMessage(err, "red");
+    return;
+  }
+  // simulate new contact with local id
+  const newId = Date.now().toString();  // string ID
+  const newContact = { id: newId, name, phone };
+  contacts.push(newContact);
+  renderContacts();
+  nameInput.value = phoneInput.value = "";
+  showMessage("Contact added (local only)");
+}
+
+function startEditLocal(id) {
+  const c = contacts.find(x => x.id == id);
+  if (!c) return;
+  nameInput.value = c.name;
+  phoneInput.value = c.phone || "";
+  editingId = id;
+  addBtn.textContent = "Save";
+}
+
+function saveEditLocal() {
+  const name = nameInput.value.trim();
+  const phone = phoneInput.value.trim();
+  const err = validateContact(name, phone);
+  if (err) {
+    showMessage(err, "red");
+    return;
+  }
+  contacts = contacts.map(c => {
+    if (c.id == editingId) {
+      return { ...c, name, phone };
     }
+    return c;
+  });
+  renderContacts();
+  nameInput.value = phoneInput.value = "";
+  addBtn.textContent = "Add";
+  editingId = null;
+  showMessage("Contact updated (local only)");
 }
 
-async function addContactHandler() {
-    const name = nameInput.value.trim();
-    const phone = phoneInput.value.trim();
-    const err = validateContact(name, phone);
-    if (err) { showMessage(err); return; }
-
-    const payload = { name, phone };
-    addBtn.disabled = true;
-    try {
-        const res = await fetch(apiUrl, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload)
-        });
-        const newContact = await res.json();
-        contacts.push(newContact);
-        renderContacts();
-        nameInput.value = phoneInput.value = '';
-        showMessage('Contact added');
-    } catch (err) {
-        console.error(err);
-        showMessage('Failed to add contact');
-    } finally {
-        addBtn.disabled = false;
-    }
+function deleteLocal(id) {
+  contacts = contacts.filter(c => c.id != id);
+  renderContacts();
+  showMessage("Contact deleted (local only)");
 }
 
-async function deleteContact(id) {
-    if (!confirm('Are you sure?')) return;
-    try {
-        await fetch(`${apiUrl}/${id}`, { method: 'DELETE' });
-        contacts = contacts.filter(c => c.id !== id);
-        renderContacts();
-        showMessage('Contact deleted');
-    } catch (err) {
-        console.error(err);
-        showMessage('Failed to delete contact');
-    }
-}
-
-function startEdit(id) {
-    const c = contacts.find(x => x.id == id); 
-    if (!c) return;
-    nameInput.value = c.name;
-    phoneInput.value = c.phone;
-    editingId = id;
-    addBtn.textContent = 'Save';
-}
-
-async function saveEdit() {
-    const name = nameInput.value.trim();
-    const phone = phoneInput.value.trim();
-    const err = validateContact(name, phone);
-    if (err) { showMessage(err); return; }
-
-    addBtn.disabled = true;
-    try {
-        const res = await fetch(`${apiUrl}/${editingId}`, {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ name, phone })
-        });
-        const updated = await res.json();
-        contacts = contacts.map(c => c.id == editingId ? updated : c);
-        renderContacts();
-        nameInput.value = phoneInput.value = '';
-        addBtn.textContent = 'Add';
-        editingId = null;
-        showMessage('Contact updated');
-    } catch (err) {
-        console.error(err);
-        showMessage('Failed to update contact');
-    } finally {
-        addBtn.disabled = false;
-    }
-}
-
-
+// Event listeners
 addBtn.addEventListener("click", () => {
-    if (editingId) saveEdit();
-    else addContactHandler();
+  if (editingId) {
+    saveEditLocal();
+  } else {
+    addContactLocal();
+  }
 });
 
 contactList.addEventListener("click", (e) => {
-    const li = e.target.closest("li");
-    if (!li) return;
-    const id = li.dataset.id;  
-    if (e.target.classList.contains('delete')) deleteContact(id);
-    else if (e.target.classList.contains('edit')) startEdit(id);
+  const li = e.target.closest("li");
+  if (!li) return;
+  const id = li.dataset.id;
+  if (e.target.classList.contains("delete")) {
+    deleteLocal(id);
+  } else if (e.target.classList.contains("edit")) {
+    startEditLocal(id);
+  }
 });
 
 searchInput.addEventListener("input", () => {
-    const q = searchInput.value.trim().toLowerCase();
-    const filtered = contacts.filter(c =>
-        c.name.toLowerCase().includes(q) || c.phone.includes(q)
-    );
-    renderContacts(filtered);
+  const q = searchInput.value.toLowerCase();
+  const filtered = contacts.filter(c => {
+    const nm = c.name.toLowerCase();
+    const ph = (c.phone || "").toLowerCase();
+    return nm.includes(q) || ph.includes(q);
+  });
+  renderContacts(filtered);
 });
 
-document.addEventListener('DOMContentLoaded', loadContacts);
-
+// On page load fetch contacts
+document.addEventListener("DOMContentLoaded", loadContacts);
 
 

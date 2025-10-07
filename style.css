@@ -1,55 +1,52 @@
 body {
-    font-family: Arial, sans-serif;
-    background-color: #f5f5f5;
+  font-family: Arial, sans-serif;
+  background: #f0f0f0;
+  margin: 0;
+  padding: 20px;
 }
-
 .container {
-    max-width: 500px;
-    margin: 50px auto;
-    background: white;
-    padding: 20px;
-    border-radius: 8px;
-    box-shadow: 0 0 10px rgba(0,0,0,0.1);
+  max-width: 500px;
+  margin: auto;
+  background: white;
+  padding: 20px;
+  border-radius: 8px;
 }
-
 h1 {
-    text-align: center;
+  text-align: center;
 }
-
 .form {
-    display: flex;
-    gap: 10px;
-    margin-bottom: 15px;
+  display: flex;
+  gap: 10px;
+  margin-bottom: 15px;
 }
-
 .form input {
-    flex: 1;
-    padding: 8px;
-    font-size: 16px;
+  flex: 1;
+  padding: 8px;
 }
-
-#btn {
-    padding: 8px 12px;
+button {
+  padding: 8px 12px;
+  cursor: pointer;
 }
-
 #search {
-    width: 100%;
-    padding: 8px;
-    margin-bottom: 15px;
+  width: 100%;
+  padding: 8px;
+  margin-bottom: 15px;
 }
-
+#contactlist {
+  list-style: none;
+  padding: 0;
+}
 #contactlist li {
-    display: flex;
-    justify-content: space-between;
-    padding: 8px;
-    border-bottom: 1px solid #ddd;
+  display: flex;
+  justify-content: space-between;
+  padding: 8px;
+  border-bottom: 1px solid #ddd;
 }
-
-#contactlist li span {
-    flex: 1;
-}
-
 button.edit, button.delete {
-    margin-left: 5px;
-    padding: 4px 8px;
+  margin-left: 5px;
 }
+#message {
+  text-align: center;
+  margin-top: 10px;
+}
+
